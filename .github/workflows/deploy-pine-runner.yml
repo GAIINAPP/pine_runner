@@ -31,12 +31,16 @@ jobs:
   deploy:
     needs: verify
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [old, new]
     steps:
       - name: Configure SSH
         env:
-          VM_HOST: ${{ secrets.PINE_VM_HOST }}
-          VM_PORT: ${{ secrets.PINE_VM_PORT }}
-          VM_SSH_PRIVATE_KEY: ${{ secrets.PINE_VM_SSH_PRIVATE_KEY }}
+          VM_HOST: ${{ matrix.target == 'new' && secrets.PINE_VM_HOST_NEW || secrets.PINE_VM_HOST }}
+          VM_PORT: ${{ matrix.target == 'new' && secrets.PINE_VM_PORT_NEW || secrets.PINE_VM_PORT }}
+          VM_SSH_PRIVATE_KEY: ${{ matrix.target == 'new' && secrets.PINE_VM_SSH_PRIVATE_KEY_NEW || secrets.PINE_VM_SSH_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           if [ -z "${VM_HOST:-}" ]; then
@@ -61,9 +65,9 @@ jobs:
 
       - name: Deploy on VM
         env:
-          VM_HOST: ${{ secrets.PINE_VM_HOST }}
-          VM_USER: ${{ secrets.PINE_VM_USER }}
-          VM_PORT: ${{ secrets.PINE_VM_PORT }}
+          VM_HOST: ${{ matrix.target == 'new' && secrets.PINE_VM_HOST_NEW || secrets.PINE_VM_HOST }}
+          VM_USER: ${{ matrix.target == 'new' && secrets.PINE_VM_USER_NEW || secrets.PINE_VM_USER }}
+          VM_PORT: ${{ matrix.target == 'new' && secrets.PINE_VM_PORT_NEW || secrets.PINE_VM_PORT }}
         run: |
           set -euo pipefail
           if [ -z "${VM_USER:-}" ]; then
