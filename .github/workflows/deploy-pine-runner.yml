@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [old, new]
+        target: [new]
     steps:
       - name: Configure SSH
         env:
