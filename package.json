@@ -1,14 +1,15 @@
 {
   "name": "pine-runner",
   "version": "0.1.0",
-  "description": "Standalone HTTP service that executes Pine Script over supplied OHLCV candles and returns the plotted series. Wraps PineTS (AGPL-3.0).",
+  "description": "Standalone HTTP service that executes Pine Script over supplied OHLCV candles and returns the plotted series and, for a strategy, its backtest. Wraps PineTS (AGPL-3.0).",
   "license": "AGPL-3.0-only",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "bun run src/service/index.ts",
     "dev": "bun --watch run src/service/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
   },
   "dependencies": {
     "pinets": "^0.9.33"

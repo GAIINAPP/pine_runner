@@ -28,6 +28,12 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      # The contract tests. Three of them pin behaviours of the PineTS runtime
+      # itself, so a version bump that changes one fails the deploy here
+      # instead of inside someone's strategy report.
+      - name: Test
+        run: bun test
+
   deploy:
     needs: verify
     runs-on: ubuntu-latest

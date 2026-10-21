@@ -31,10 +31,19 @@ Request:
 ```json
 {
   "source": "//@version=6\nindicator(\"EMA\", overlay=true)\nplot(ta.ema(close, 21))",
-  "candles": [{ "time": 1704067200, "open": 100, "high": 105, "low": 99, "close": 103, "volume": 1000 }]
+  "candles": [{ "time": 1704067200, "open": 100, "high": 105, "low": 99, "close": 103, "volume": 1000 }],
+  "market": { "symbol": "NSE:RELIANCE", "timeframe": "60", "timezone": "Asia/Kolkata",
+              "mintick": 0.05, "session": "0915-1530", "currency": "INR" }
 }
 ```
 `time` is **UNIX SECONDS** (lightweight-charts style).
+
+`market` is optional and describes the instrument the script thinks it is on.
+It is worth sending. Pine reads it as `syminfo.*`, so without it
+`low - syminfo.mintick`, ordinary generated Pine for a stop a tick below a
+low, throws and takes the whole run down, and `hour`, `dayofweek` and every
+session built-in are computed in the wrong timezone. Defaults describe an NSE
+equity; `timeframe` is inferred from the spacing of the candles when absent.
 
 Response:
 ```json
@@ -49,6 +58,41 @@ Response:
 ```
 - `overlay` — `true` => draw on the price pane; `false` => a separate oscillator pane.
 - On failure: `{ "ok": false, "error": "...", "warnings": [...] }` (still HTTP 200).
+
+### The `strategy` block
+
+A `strategy(...)` script is backtested by PineTS's broker emulator, and the run
+also returns what it did:
+
+```json
+{
+  "strategy": {
+    "title": "RSI Divergence + BoS",
+    "initial_capital": 100000,
+    "orders_filled": 14,
+    "trades_closed": 14, "trades_open": 0, "wins": 6, "losses": 8,
+    "net_profit": 713.19, "net_profit_pct": 0.71,
+    "gross_profit": 1443.14, "gross_loss": 729.95,
+    "max_drawdown": 491.0, "max_drawdown_pct": 0.49,
+    "sharpe": -0.7, "buy_and_hold_pct": 7.25, "equity": 100713.19,
+    "trades": [{ "entry_time": 1738053900, "entry_price": 1239.3,
+                 "exit_time": 1738133100, "exit_price": 1242.65,
+                 "size": 8.07, "profit": 21.02, "status": "closed" }],
+    "trades_truncated": false
+  }
+}
+```
+
+**Read `orders_filled` first.** PineTS rejects an order it cannot fund without
+a warning, so a script can run cleanly, plot correctly and take no trades at
+all, and then every metric above is zero and reads like a flat but valid
+backtest. The commonest cause is the commonest idiom:
+`default_qty_type=strategy.percent_of_equity, default_qty_value=100` cannot be
+funded under the runtime's default full-collateral margin. Measured on
+identical scripts: 0 trades at 100%, 3 at 10%, 3 at 100% with
+`margin_long=0, margin_short=0`. Zero `orders_filled` adds a warning; `trades`
+is capped at the last 500, which `trades_truncated` says and the counts never
+are.
 
 ## Run locally
 
@@ -65,3 +109,8 @@ bun run src/service/index.ts   # listens on :8085
   are always supplied in the request; the built-in data providers are unused).
 - Only `plot()` line series are returned today. Drawing objects (labels, lines,
   boxes, tables, shapes) are ignored.
+- One set of candles per run, so `request.security` for a second timeframe gets
+  the same bars back. Do not send a script that calls it.
+- `bun test` covers the contract above, including the two runtime behaviours
+  that are easy to mistake for our own bugs: the silent rejection of a
+  full-equity order, and `syminfo` being absent unless a provider supplies it.

@@ -7,7 +7,7 @@
  * only over this HTTP boundary, so nothing on the other side is affected.
  */
 import { timingSafeEqual } from "node:crypto";
-import { runPine, type InputCandle } from "../pine.ts";
+import { runPine, type InputCandle, type Market } from "../pine.ts";
 
 const SERVICE_NAME = "pine-runner";
 const DEFAULT_PORT = 8088;
@@ -88,6 +88,10 @@ async function handle(request: Request): Promise<Response> {
     }
     const result = await runPine(source, body.candles, {
       timeoutMs: typeof body?.timeoutMs === "number" ? body.timeoutMs : undefined,
+      // What the script is told about its instrument. Optional: a caller that
+      // only wants an indicator plotted never has to say, and the defaults
+      // describe an NSE equity.
+      market: (body?.market ?? undefined) as Market | undefined,
     });
     return json(result, { status: result.ok ? 200 : 200 });
   }
