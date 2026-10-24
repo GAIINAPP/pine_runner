@@ -85,6 +85,16 @@ export interface RunResult {
 }
 
 const MAX_CANDLES = 6000;
+/**
+ * A declaration asking for entries at the signal candle's close.
+ *
+ * PineTS parses `process_orders_on_close` and never reads it: the identifier
+ * appears once in its bundle, in the table that records an argument's name,
+ * type and default. Measured on a signal hard-coded at bar_index 10 of twenty
+ * candles, the fill is bar 11's open with the flag and without it, identically.
+ */
+const IGNORES_CLOSE_FILL = /\bprocess_orders_on_close\s*=\s*true\b/;
+
 const MAX_TRADES_RETURNED = 500;
 
 /**
@@ -358,6 +368,18 @@ export async function runPine(
 
   if (plots.length === 0 && !warnings.length && !strategy) {
     warnings.push("The script produced no plottable series (only labels/tables/shapes, or all values were na).");
+  }
+  if (strategy && IGNORES_CLOSE_FILL.test(source)) {
+    // The flag is accepted by the runtime and never acted on, so a caller who
+    // reads the script would believe something about the fills that is not
+    // true of these numbers. Said here rather than left to each caller to
+    // discover: this is the only place that knows what the runtime does.
+    warnings.push(
+      "This runtime ignores process_orders_on_close: every market entry " +
+      "filled at the next bar's open, not at the signal candle's close. " +
+      "TradingView honours the flag, so the script is right and these " +
+      "numbers are about a different entry price."
+    );
   }
   if (strategy && strategy.orders_filled === 0) {
     // Said here because the metrics below it are all zero and look like a

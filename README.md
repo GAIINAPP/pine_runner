@@ -94,6 +94,25 @@ identical scripts: 0 trades at 100%, 3 at 10%, 3 at 100% with
 is capped at the last 500, which `trades_truncated` says and the counts never
 are.
 
+## What the runtime does not do
+
+**`process_orders_on_close` is ignored.** Pine's way of asking for an entry at
+the close of the signal candle is parsed and never acted on: the identifier
+appears once in PineTS's bundle, in the table that records an argument's name,
+type and default. Measured on a signal hard-coded at `bar_index == 10` over
+twenty candles, the fill is bar 11's open with the flag and without it,
+identically.
+
+So **every market entry here fills at the next bar's open**. TradingView
+honours the flag, which means a script declaring it is correct on a chart and
+these numbers are about a different entry price. `/run` says so in `warnings`
+whenever a strategy script declares it, rather than leaving each caller to
+find out.
+
+It matters most where bars gap. On contiguous intraday candles the next bar's
+open is the previous close, so the two fills coincide and the difference
+hides; on daily bars it is the size of the gap, on every trade.
+
 ## Run locally
 
 ```bash

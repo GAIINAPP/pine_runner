@@ -139,3 +139,24 @@ test("no candles is an error about the request, not a crash", async () => {
   expect(r.ok).toBe(false);
   expect(r.error).toContain("No candles");
 });
+
+test("warns that process_orders_on_close is ignored by this runtime", async () => {
+  // Measured: a signal at bar_index 10 fills at bar 11's open with the flag
+  // and without it. The flag is parsed and never read, so a caller reading
+  // the script would believe something untrue about every entry price.
+  const candles = Array.from({ length: 20 }, (_, i) => ({
+    time: 1700000000 + i * 86400,
+    open: 100 + i, high: 101 + i, low: 99 + i, close: 100.5 + i, volume: 10,
+  }));
+  const source = `//@version=6
+strategy("t", overlay=true, process_orders_on_close=true, initial_capital=100000, default_qty_type=strategy.fixed, default_qty_value=1, margin_long=0, margin_short=0)
+if bar_index == 10
+    strategy.entry("L", strategy.long)
+`;
+  const out = await runPine(source, candles);
+  expect(out.ok).toBe(true);
+  expect(out.strategy?.orders_filled).toBe(1);
+  // The fill is the next bar's open, not bar 10's close of 110.5.
+  expect(out.strategy?.trades[0]?.entry_price).toBe(111);
+  expect(out.warnings.some((w) => w.includes("ignores process_orders_on_close"))).toBe(true);
+});
