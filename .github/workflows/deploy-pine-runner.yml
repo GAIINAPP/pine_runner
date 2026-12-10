@@ -1,15 +1,18 @@
+# main -> production, dev -> dev environment (gaiin-dev-deploy).
+# The production job(s) run only for main; deploy-dev runs only for dev.
+
 name: Deploy Pine Runner
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 # Never cancel a deploy mid-flight: a run cancelled during the docker
 # stop/rm/run window can leave the "pine-runner" container stuck mid-removal,
 # which blocks later deploys. Queue runs instead.
 concurrency:
-  group: deploy-pine-runner
+  group: deploy-pine-runner-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -36,6 +39,7 @@ jobs:
 
   deploy:
     needs: verify
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -132,3 +136,28 @@ jobs:
           docker logs --tail 200 pine-runner
           exit 1
           EOF
+
+  deploy-dev:
+    if: github.ref == 'refs/heads/dev'
+    needs: verify
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-dev-pine-runner
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to the dev environment
+        env:
+          VM_HOST: ${{ secrets.PINE_VM_HOST_NEW }}
+          VM_USER: ${{ secrets.PINE_VM_USER_NEW }}
+          VM_PORT: ${{ secrets.PINE_VM_PORT_NEW }}
+          VM_SSH_PRIVATE_KEY: ${{ secrets.PINE_VM_SSH_PRIVATE_KEY_NEW }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VM_HOST:-}" ] || [ -z "${VM_USER:-}" ] || [ -z "${VM_SSH_PRIVATE_KEY:-}" ]; then
+            echo "PINE_VM_HOST_NEW, PINE_VM_USER_NEW and PINE_VM_SSH_PRIVATE_KEY_NEW secrets are required."; exit 1
+          fi
+          SSH_PORT="${VM_PORT:-22}"
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$VM_SSH_PRIVATE_KEY" > ~/.ssh/dev_deploy_key && chmod 600 ~/.ssh/dev_deploy_key
+          ssh-keyscan -T 10 -p "$SSH_PORT" -H "$VM_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/dev_deploy_key -p "$SSH_PORT" "$VM_USER@$VM_HOST" '/usr/local/sbin/gaiin-dev-deploy pine-runner dev'
