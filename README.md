@@ -25,7 +25,7 @@ Liveness. Open (no auth). `{ status: "ok", service, source }`.
 The AGPL source pointer. `{ service, source, license }`.
 
 ### `POST /run`
-Gated by `X-Internal-Auth` when `SAMWISE_INTERNAL_SECRET` is set.
+Needs `X-Service-Auth` from an allowed caller (web, parser), or `X-Internal-Auth` while `LEGACY_INTERNAL_AUTH=accept`. Unconfigured, it refuses everything but the open routes.
 
 Request:
 ```json

@@ -12,6 +12,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "jose": "^5",
     "pinets": "^0.9.33"
   },
   "devDependencies": {

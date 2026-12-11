@@ -6,7 +6,14 @@
  * users (see SOURCE_URL / the X-Source-Repository header); callers talk to it
  * only over this HTTP boundary, so nothing on the other side is affected.
  */
-import { timingSafeEqual } from "node:crypto";
+import {
+  AuthError,
+  authenticate,
+  loadServiceAuthConfig,
+  requireCaller,
+  ServiceAuthConfigError,
+  serviceAuthConfig,
+} from "./service-auth.ts";
 import { runPine, type InputCandle, type Market } from "../pine.ts";
 
 const SERVICE_NAME = "pine-runner";
@@ -31,14 +38,33 @@ function json(payload: unknown, init: ResponseInit = {}): Response {
   });
 }
 
-/** Constant-time check of the shared service-to-service secret. */
-function authorized(request: Request): boolean {
-  const secret = process.env.SAMWISE_INTERNAL_SECRET || process.env.INTERNAL_API_SECRET;
-  if (!secret) return true; // fail-open until the secret is set on both sides
-  const provided = request.headers.get("x-internal-auth") ?? "";
-  const a = Buffer.from(provided);
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
+/** Callers that may use this service (the key matrix): the web app and the strategy parser. */
+export const ALLOWED_CALLER_IDS = ["web", "parser"] as const;
+
+/**
+ * Throws when the service-auth variables are malformed, or when LEGACY_INTERNAL_AUTH=off and this
+ * service has no SERVICE_ID or no ALLOWED_CALLERS. While legacy is accepted, only the legacy
+ * secret need be set (unconfigured, every route but the open ones is refused).
+ */
+export function assertServiceAuthReady(env: Record<string, string | undefined> = process.env): void {
+  const cfg = loadServiceAuthConfig(env);
+  if (cfg.legacy === "off" && (!cfg.serviceId || cfg.allowed.size === 0)) {
+    throw new ServiceAuthConfigError("LEGACY_INTERNAL_AUTH=off needs SERVICE_ID and ALLOWED_CALLERS to be set.");
+  }
+}
+
+/** null when the caller may proceed, else the refusal. Anything that cannot be authenticated is refused. */
+async function guard(request: Request, path: string): Promise<Response | null> {
+  const refuse = (status: number, error: string) => json({ status: "error", service: SERVICE_NAME, error }, { status });
+  try {
+    const authn = await authenticate(request.headers, serviceAuthConfig(), Date.now() / 1000, path);
+    requireCaller(authn, ...ALLOWED_CALLER_IDS);
+    return null;
+  } catch (error) {
+    if (error instanceof AuthError) return refuse(error.status, error.status === 403 ? "Forbidden" : "Unauthorized");
+    // A malformed configuration: refuse rather than let the call through.
+    return refuse(503, "Service authentication is not configured correctly.");
+  }
 }
 
 function validCandles(v: unknown): v is InputCandle[] {
@@ -65,9 +91,8 @@ async function handle(request: Request): Promise<Response> {
     return json({ service: SERVICE_NAME, source: SOURCE_URL, license: "AGPL-3.0-only" });
   }
 
-  if (!authorized(request)) {
-    return json({ status: "error", service: SERVICE_NAME, error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = await guard(request, url.pathname);
+  if (denied) return denied;
 
   if (request.method === "POST" && url.pathname === "/run") {
     let body: any;
@@ -99,7 +124,10 @@ async function handle(request: Request): Promise<Response> {
   return json({ status: "error", service: SERVICE_NAME, error: "Not found." }, { status: 404 });
 }
 
-const server = Bun.serve({ hostname: "0.0.0.0", port: port(), fetch: handle });
-console.log(`${SERVICE_NAME} listening on http://${server.hostname}:${server.port} (source: ${SOURCE_URL})`);
+if (import.meta.main) {
+  assertServiceAuthReady();
+  const server = Bun.serve({ hostname: "0.0.0.0", port: port(), fetch: handle });
+  console.log(`${SERVICE_NAME} listening on http://${server.hostname}:${server.port} (source: ${SOURCE_URL})`);
+}
 
 export { handle };

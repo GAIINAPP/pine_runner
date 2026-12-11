@@ -1,0 +1,1714 @@
+{
+  "comment": "Shared service-auth vectors. SSO is canonical: regenerate with tests/vectors/make_service_auth.py (its docstring says how a case is evaluated), then copy this file byte-for-byte.",
+  "now": 1798761600,
+  "keys": {
+    "web": {
+      "seed": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "public": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ"
+    },
+    "watcher": {
+      "seed": "ZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5_gIGCg4Q",
+      "public": "2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA"
+    }
+  },
+  "secrets": {
+    "web": "d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+    "watcher": "d2F0Y2hlci1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA",
+    "harness": "aGFybmVzcy1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA",
+    "parser": "cGFyc2VyLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDA"
+  },
+  "legacy_secrets": {
+    "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+    "INTERNAL_API_SECRET": "legacy-internal-api-secret-for-vectors",
+    "MEMORY_SERVICE_SECRET": "legacy-memory-secret-for-vectors"
+  },
+  "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+  "org_id": "00000000-0000-4000-8000-000000000001",
+  "cases": [
+    {
+      "name": "web_token_for_sb",
+      "note": "web presents a user to sb",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMDEiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMCwiZnVpZCI6ImZiLXVpZC0xIn0.cVLQ3m8KDXxw1ReUcnP1MUAgZt4jMWNzmNaXCCNjDOlwp_ihtXZl7fa5cgyKPSoGDg0p6kscAwbdO9GC7js1DQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "web",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000001",
+          "fuid": "fb-uid-1"
+        }
+      },
+      "user_id_for": [
+        {
+          "claimed": "someone-else",
+          "expect": {
+            "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11"
+          }
+        },
+        {
+          "claimed": null,
+          "expect": {
+            "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11"
+          }
+        }
+      ],
+      "require_caller": [
+        {
+          "ids": [
+            "web"
+          ],
+          "expect": "ok"
+        },
+        {
+          "ids": [
+            "watcher",
+            "bot"
+          ],
+          "expect": {
+            "error": "caller_not_allowed",
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "name": "audience_harness_at_sb",
+      "note": "aud is not the receiver",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoiaGFybmVzcyIsImp0aSI6IjhmMWQxZjVlLTBkNmItNGMxZS05YTUyLTAwMDAwMDAwMDAwNyIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNzIwfQ.bLhkdKVCqrzj3VoLqAJGPmFAafokh7OvgrMAro1lGETxOYWFv13jLz6kvqrLxv5juZYrFKF5tsxCR6t_6vHmDQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "aud_array_with_receiver",
+      "note": "aud must be the receiver's id as a string; an array is refused even when it holds the receiver",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjpbInNiIl0sImp0aSI6IjhmMWQxZjVlLTBkNmItNGMxZS05YTUyLTAwMDAwMDAwMDAwOCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNzIwfQ.5K08yn3luB9cMX-Ox3fr0RB0ZrioLQ6znp_fiIkr6tkIU3Pq1JMkXEWiCYTsnz4YkoBiTVi2wbxBDB4SyWoWCQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "expired",
+      "note": "now = iat + 126: past exp + 5 s leeway",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMDkiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.CXz2fEc--wbTFdtaDEDQOHNnFkNZk0IT1jxUUYioSvuqltaE39fzUHEdVwgCQbEJ74XR0WV2htk4p22IIqKLAA"
+        }
+      ],
+      "now": 1798761726,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "expiry_exactly_exp_plus_leeway",
+      "note": "now = exp + 5: refused (valid only while now < exp + 5)",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMTAiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.o_XFMXcoDQruo5GXM2Rc4a1GvagwGJrDrWtDx1YsmxfO5HugVYvKWNNCGyc3RSF9st2ePFWONPoCyP-VEOlqDw"
+        }
+      ],
+      "now": 1798761725,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "within_leeway",
+      "note": "now = exp + 4: accepted",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMDIiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.1uCguGSCwPBtF726aBSeT0fJVifC5ruW9gJb-yn_eXuvCdDZ2zotY21ZtdUK9m0WdJVusqjhueit_xaQMt69Cw"
+        }
+      ],
+      "now": 1798761724,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "web",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000002",
+          "fuid": null
+        }
+      }
+    },
+    {
+      "name": "iat_future_within_leeway",
+      "note": "iat = now + 5: accepted",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMDMiLCJpYXQiOjE3OTg3NjE2MDUsImV4cCI6MTc5ODc2MTcyNX0.lmYdevBPvEuF4-1hdEcLxDNgB_07s5XenYlTvfGVaIn7djRI4PELAA-MOGk-0In-q0A8SWQx1sP781BHQfWoDw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "web",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000003",
+          "fuid": null
+        }
+      }
+    },
+    {
+      "name": "iat_future_beyond_leeway",
+      "note": "iat = now + 6: refused (iat must be <= now + 5)",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMTEiLCJpYXQiOjE3OTg3NjE2MDYsImV4cCI6MTc5ODc2MTcyNn0.H38BApOUHc-CWfWxBnY9XUirgOSVVlouNbAsHqy4JDCBJBv7y7UL-TLi2iuEpT4MQ6N-b4ntoF3TlSEErPYCBA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "nbf_within_leeway",
+      "note": "nbf = now + 5: accepted",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMDQiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMCwibmJmIjoxNzk4NzYxNjA1fQ.zsO-YIVREtQ_ukZUM8al9NcfttiT6oX8ddQfMRuMYVjZqcNydRWUp3zXMhMD-EIWWltch62FlgHLTAunwxctAA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "web",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000004",
+          "fuid": null
+        }
+      }
+    },
+    {
+      "name": "nbf_beyond_leeway",
+      "note": "nbf = now + 6: refused (nbf, when present, must be <= now + 5)",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMTIiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMCwibmJmIjoxNzk4NzYxNjA2fQ.fNxq3rPa_zSUxJIjEAGwqrrV6_5_nCy1BmvWUYgUKXg4cDgJJCVlwBolnJXpbM4G1TmZCdUAjHVDSyteXA59CQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "nbf_not_a_number",
+      "note": "nbf, when present, must be a number",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMTMiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMCwibmJmIjoiMTc5ODc2MTYwMCJ9.kwptA1cla1WWtL42AjPlHiHMvgG7IEI4XceE5kh__idPII1dU0KKk2WidAAfULjcPrD1gaPZq5HMbcbUGU2HDg"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "nbf_null",
+      "note": "nbf, when present, must be a number: null is refused",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMTQiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMCwibmJmIjpudWxsfQ.ckSh-g3dVYmHNfkORLtpSE3i8iMdA1VOrkyLn3RPE_XYAApzJbIwC6qYXuRAejGob1y1iucJ61SSeIvCAA5NAg"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "watcher_key_sent_by_web",
+      "note": "kid must be the verified caller",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndhdGNoZXIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJ3YXRjaGVyIiwic3ViIjoiNWIwZTZjMWUtM2MzOS00ZDVlLTliOGEtNmYyZDFjMGE3ZTExIiwib3JnIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicGxhbiI6InBybyIsImF1ZCI6InNiIiwianRpIjoiOGYxZDFmNWUtMGQ2Yi00YzFlLTlhNTItMDAwMDAwMDAwMDE1IiwiaWF0IjoxNzk4NzYxNjAwLCJleHAiOjE3OTg3NjE3MjB9.BIa-dwbp6H-Dx90Rx5IbxAC51fGfzm6vXJkk_F9okiQyn6_6Qc91ItoIr6iEcNmdADLa6lXvBCexu_EuNaKcBQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "unknown_kid",
+      "note": "harness may call but has no key here",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "harness.aGFybmVzcy1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6Imhhcm5lc3MiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJoYXJuZXNzIiwic3ViIjoiNWIwZTZjMWUtM2MzOS00ZDVlLTliOGEtNmYyZDFjMGE3ZTExIiwib3JnIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicGxhbiI6InBybyIsImF1ZCI6InNiIiwianRpIjoiOGYxZDFmNWUtMGQ2Yi00YzFlLTlhNTItMDAwMDAwMDAwMDE2IiwiaWF0IjoxNzk4NzYxNjAwLCJleHAiOjE3OTg3NjE3MjB9.QI4WMnKz9lsd97uyBUCHXYGKDRKztKBXCkotrjg_5jAjBq3nH7LcNaGl2C0lHnPRBJNYrOE6_Bk_uvjskaJYDw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "missing_kid",
+      "note": "no kid in the header",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMTciLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.LHM-KErvjiAHG_HQLmfzaibmCSxIk-hJWZ2hgPk-uky1E8m9BSz64VO5RmrsGnIIdlQnTRks10y4vUZC-721CQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "iss_not_kid",
+      "note": "iss must equal kid",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3YXRjaGVyIiwic3ViIjoiNWIwZTZjMWUtM2MzOS00ZDVlLTliOGEtNmYyZDFjMGE3ZTExIiwib3JnIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicGxhbiI6InBybyIsImF1ZCI6InNiIiwianRpIjoiOGYxZDFmNWUtMGQ2Yi00YzFlLTlhNTItMDAwMDAwMDAwMDE4IiwiaWF0IjoxNzk4NzYxNjAwLCJleHAiOjE3OTg3NjE3MjB9.JXO5z1rHKWmyptjFJf4kwQGiCSs0xn_W6tDeXD0vm2arEiiWe4I3HYr5JEJXoS94MvgRUMPN6kCF3ZwfZUF5Bw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "tampered_payload",
+      "note": "sub changed after signing",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiIxMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTUiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMTkiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.smCCcPw7MKqg18nvNEMOiLFMhaVdYg0dtQkgzoSqTLr7OIfSDqFj-uYY4P_ct7PzEcuu4ocesFZ2iI4O9x12Bw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "lifetime_over_120s",
+      "note": "exp - iat > 120",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjAiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MjIwMH0.9LJ1x2MX9QQffGPrIrWLxgISuc_DdrZni1GCATqdjceOPPfR4kA-gnu9voUhz7BHq74v9B22lVKqzNC6Bo8uDQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "lifetime_121s",
+      "note": "exp - iat = 121: refused",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjEiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMX0.AosH3gBPmKB3uM8gVSwAwCDtV33AKqn08fJ_lHa5fomKPTldtHsC9xrBJodl63ShIs-AjxcdW1o3ihfsHWPyAw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "exp_equals_iat",
+      "note": "exp must be after iat",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjIiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTYwMH0.kCunoMUuRNTwCkS_4wAVImbzTV6_AmQ-rblk-2v3fxOh3F3VOz4y_Pd61vnDun5RtYKd0DGKPBXj-3yzVy2uDA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "missing_sub",
+      "note": "sub is required",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjMiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.OcKgq8NeOPNRE-OxCD6ydg1YGZSoL9MuWfd3Qbgz-69wh_cgzVsJf0sAYjQrLA4JEIDvnwYuLI9SrlUw4VihDw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "empty_org",
+      "note": "org must be a non-empty string",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjQiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.jI10IvhzjXHIuP8K-U8Vnx_7ZqZcVnM49D_E-07xcviIYQkQjBJsFOJcc5HN5zvMZ0CVmLNL639uTWch43gODg"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "missing_org",
+      "note": "org is required",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjUiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.L_YxAYyl1v5MMI4-XSYghDd8YY4NiUC7yp4WDbVTAInhsscTTDOoFr3IJEmZgx-nYcWmgaJA8V7OOG7mGAPjBg"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "plan_not_a_string",
+      "note": "plan must be a non-empty string",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoxLCJhdWQiOiJzYiIsImp0aSI6IjhmMWQxZjVlLTBkNmItNGMxZS05YTUyLTAwMDAwMDAwMDAyNiIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNzIwfQ.cHgIX8LQA1mdDaEU4eNazZsI8X1St-RvTOIJQ4wws_rVfMhFDeK3gChXh0krlfvpwFV_ouWONmUo5E--xnS1Cw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "missing_jti",
+      "note": "jti is required",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.A9-2gN90_XCCLwpqMI8Kr6lbAYSZoMgWAxL48L-edZNkzAcjNWaEoN0-fhVdFKMQftvuwI5eC-aYoTtJVW7kBA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "missing_iss",
+      "note": "iss is required",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjgiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.wUWHrL0eyKS8UX5uhX0yJ6rghCMzLUV6uymxvhvY0ZyoEYnW7JPpqzZ_7AHbKxASozxS3iXji5Si9OyjZxVLCA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "missing_exp",
+      "note": "exp is required",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMjkiLCJpYXQiOjE3OTg3NjE2MDB9.2oHwHWu_RTlXv4u7d_O8eGTAwGWWxIwgSzZ4nGS213BBmAuCq3qCrJYOjkTy0KK1PokfCWlkjTyVheNgF-ipBQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "iat_a_string",
+      "note": "iat must be a number",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzAiLCJpYXQiOiIxNzk4NzYxNjAwIiwiZXhwIjoxNzk4NzYxNzIwfQ.VUmbsuLo1bJ25ZUnN-N4bZzvwt6KTr8xhTZ6qCcP_AYAF3UuotVnOg_Zcqfn4H0yQcO6N0cq43qS4SpiJ-EcCA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "exp_a_boolean",
+      "note": "exp must be a number, not a boolean",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzEiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6dHJ1ZX0.d7MDL8Utf0VIHs3H47qTee6JnJC1lLw9kfO7WWrdzevGrGyrC1FnlE9KfGt6yJU1gv9tlUguzu4CJSoGJIyFCw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "fuid_not_a_string",
+      "note": "fuid, when present, must be a string",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzIiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMCwiZnVpZCI6N30.4y0zYPIxYXf51ZQBcGsmHAXHIGvsFNdb1NPVNo3VKrbSXu8f6O5lzDZTp3__PQZiojA1SBlcB5TA3C00cFIODQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "alg_none",
+      "note": "only EdDSA",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJub25lIiwia2lkIjoid2ViIiwidHlwIjoiSldUIn0.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzMiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0."
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "hs256_with_public_key",
+      "note": "HS256 keyed with the configured public key (key confusion): only EdDSA",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJIUzI1NiIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzQiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.ZorvxlqNxMezvgKhiFF6RWI0mPCZvvBqEN_JiEXnv-s"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "replayed_jti",
+      "note": "the same token twice: the second is refused",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzUiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.hgDY542moTO1foFJbJKn0uELeqpURMHEEvTOtm43uYGtsZf2RHGizA_HjkouiM5_9PCg2qGKp1D7qO7_KqVWAQ"
+        },
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzUiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.hgDY542moTO1foFJbJKn0uELeqpURMHEEvTOtm43uYGtsZf2RHGizA_HjkouiM5_9PCg2qGKp1D7qO7_KqVWAQ"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "bad_token_no_legacy_fallback",
+      "note": "a bad user token is refused even with a valid legacy header",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiIxMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTUiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzYiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.-_tEbZemx_EeJjcdRKjgMrEJhxteT9pKHFQT6TaMiRlboRTqwzEYG3qWIadk3iOYwdZo2y-02mD9s_aUehbGBQ",
+          "X-Internal-Auth": "legacy-mesh-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "service_only",
+      "note": "a trusted runner (default TRUSTED_RUNNERS watcher,bot) with no user token",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "watcher.d2F0Y2hlci1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "watcher",
+        "legacy": false,
+        "trusted_runner": true,
+        "user": null
+      },
+      "user_id_for": [
+        {
+          "claimed": "claimed-id",
+          "expect": {
+            "user_id": "claimed-id"
+          }
+        },
+        {
+          "claimed": "",
+          "expect": {
+            "error": "user_context_required",
+            "status": 401
+          }
+        },
+        {
+          "claimed": null,
+          "expect": {
+            "error": "user_context_required",
+            "status": 401
+          }
+        }
+      ],
+      "require_caller": [
+        {
+          "ids": [
+            "web"
+          ],
+          "expect": {
+            "error": "caller_not_allowed",
+            "status": 403
+          }
+        },
+        {
+          "ids": [
+            "watcher",
+            "bot"
+          ],
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "web_without_token",
+      "note": "web is not a trusted runner",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": null
+      },
+      "user_id_for": [
+        {
+          "claimed": "claimed-id",
+          "expect": {
+            "error": "user_context_required",
+            "status": 401
+          }
+        }
+      ]
+    },
+    {
+      "name": "harness_without_token",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "harness.aGFybmVzcy1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "harness",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": null
+      },
+      "user_id_for": [
+        {
+          "claimed": "claimed-id",
+          "expect": {
+            "error": "user_context_required",
+            "status": 401
+          }
+        }
+      ]
+    },
+    {
+      "name": "trusted_runners_override",
+      "note": "TRUSTED_RUNNERS replaces the default",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+        "TRUSTED_RUNNERS": "harness"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "harness.aGFybmVzcy1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "harness",
+        "legacy": false,
+        "trusted_runner": true,
+        "user": null
+      },
+      "user_id_for": [
+        {
+          "claimed": "claimed-id",
+          "expect": {
+            "user_id": "claimed-id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "trusted_runners_override_drops_watcher",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+        "TRUSTED_RUNNERS": "harness"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "watcher.d2F0Y2hlci1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "watcher",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": null
+      },
+      "user_id_for": [
+        {
+          "claimed": "claimed-id",
+          "expect": {
+            "error": "user_context_required",
+            "status": 401
+          }
+        }
+      ]
+    },
+    {
+      "name": "header_names_any_case",
+      "note": "header names are case-insensitive",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "x-service-auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "x-user-context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMDUiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.vm3E9aJUydQk7t5igYSQlq106MyXvkyzV1aFwP1G6ylwZdRBtBVUQakhlQdFkObUukllNhPcSS-fEGTwpaKkDw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "web",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000005",
+          "fuid": null
+        }
+      }
+    },
+    {
+      "name": "service_auth_surrounding_whitespace",
+      "note": "surrounding whitespace on both headers is ignored",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "  web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE  ",
+          "X-User-Context": " eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMDYiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.YUNSB-txCLp-rc1jOJgzylJMo8kM8WVH-5i1O0uY8pwgxqgJYnHw3Dt2NVJ9TgzL8-X66aR8cVmYSCIf6zNGCw "
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "web",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000006",
+          "fuid": null
+        }
+      }
+    },
+    {
+      "name": "bad_secret",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d3Jvbmctc2VjcmV0LXdyb25nLXNlY3JldC13cm9uZw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "empty_secret",
+      "note": "web. (no secret)",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web."
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "no_separator",
+      "note": "no <id>. prefix",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "empty_secret_even_if_its_hash_is_listed",
+      "note": "an empty secret never matches, even sha256('')",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web."
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "unknown_service",
+      "note": "parser is not in ALLOWED_CALLERS",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "parser.cGFyc2VyLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "no_headers",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {}
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "legacy_accept",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Internal-Auth": "legacy-mesh-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": null,
+        "legacy": true,
+        "trusted_runner": false,
+        "user": null
+      },
+      "user_id_for": [
+        {
+          "claimed": "claimed-id",
+          "expect": {
+            "user_id": "claimed-id"
+          }
+        },
+        {
+          "claimed": "",
+          "expect": {
+            "error": "user_context_required",
+            "status": 401
+          }
+        }
+      ],
+      "require_caller": [
+        {
+          "ids": [
+            "web"
+          ],
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "legacy_internal_api_secret",
+      "note": "X-Internal-Auth takes INTERNAL_API_SECRET too",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+        "INTERNAL_API_SECRET": "legacy-internal-api-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Internal-Auth": "legacy-internal-api-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": null,
+        "legacy": true,
+        "trusted_runner": false,
+        "user": null
+      }
+    },
+    {
+      "name": "legacy_off",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "off",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Internal-Auth": "legacy-mesh-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "legacy_wrong_secret",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Internal-Auth": "not-the-mesh-secret"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "legacy_empty_header_empty_secret",
+      "note": "an empty configured secret never accepts an empty header",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": ""
+      },
+      "headers": [
+        {
+          "X-Internal-Auth": ""
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "memory_header_memory_secret",
+      "note": "X-Memory-Auth takes MEMORY_SERVICE_SECRET",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+        "MEMORY_SERVICE_SECRET": "legacy-memory-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Memory-Auth": "legacy-memory-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": null,
+        "legacy": true,
+        "trusted_runner": false,
+        "user": null
+      }
+    },
+    {
+      "name": "memory_secret_in_internal_header",
+      "note": "each legacy header takes only its own secrets",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+        "MEMORY_SERVICE_SECRET": "legacy-memory-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Internal-Auth": "legacy-memory-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "internal_secret_in_memory_header",
+      "note": "each legacy header takes only its own secrets",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+        "MEMORY_SERVICE_SECRET": "legacy-memory-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Memory-Auth": "legacy-mesh-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "memory_header_legacy_off",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "off",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors",
+        "MEMORY_SERVICE_SECRET": "legacy-memory-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Memory-Auth": "legacy-memory-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "service_auth_wins_over_legacy",
+      "note": "a caller sending both is known by its service credential",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "watcher.d2F0Y2hlci1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA",
+          "X-Internal-Auth": "legacy-mesh-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "watcher",
+        "legacy": false,
+        "trusted_runner": true,
+        "user": null
+      }
+    },
+    {
+      "name": "unknown_service_falls_back_to_legacy",
+      "note": "while legacy is accepted, a valid legacy header still admits a caller this receiver does not know yet",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "parser.cGFyc2VyLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDA",
+          "X-Internal-Auth": "legacy-mesh-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": null,
+        "legacy": true,
+        "trusted_runner": false,
+        "user": null
+      }
+    },
+    {
+      "name": "unknown_service_legacy_off",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sb",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "off",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "parser.cGFyc2VyLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDA",
+          "X-Internal-Auth": "legacy-mesh-secret-for-vectors"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "service_auth_invalid",
+        "status": 401
+      }
+    },
+    {
+      "name": "web_token_for_sso",
+      "note": "a minter acting for a signed-in user presents it to SSO (audience sso)",
+      "receiver_env": {
+        "SERVICE_ID": "sso",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c,parser:72f90b165230444a02195b66758acda5caca85c4ba7dc9ba6e4d45deda10194e",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic3NvIiwianRpIjoiOGYxZDFmNWUtMGQ2Yi00YzFlLTlhNTItMDAwMDAwMDAwMDM3IiwiaWF0IjoxNzk4NzYxNjAwLCJleHAiOjE3OTg3NjE3MjB9.5pA6WCzAl8HtmRskNqDPphrAqvvG5i7NK8bu-dJZ07iyOzik_gC2izl9XE3oEhz5IFmCQodQ1GC9SWgZkQN0Bg"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "web",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "web",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000037",
+          "fuid": null
+        }
+      }
+    },
+    {
+      "name": "watcher_token_for_sso",
+      "note": "",
+      "receiver_env": {
+        "SERVICE_ID": "sso",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c,parser:72f90b165230444a02195b66758acda5caca85c4ba7dc9ba6e4d45deda10194e",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "watcher.d2F0Y2hlci1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndhdGNoZXIiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJ3YXRjaGVyIiwic3ViIjoiNWIwZTZjMWUtM2MzOS00ZDVlLTliOGEtNmYyZDFjMGE3ZTExIiwib3JnIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicGxhbiI6InBybyIsImF1ZCI6InNzbyIsImp0aSI6IjhmMWQxZjVlLTBkNmItNGMxZS05YTUyLTAwMDAwMDAwMDAzOCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNzIwfQ.woJBBxoe8H7ci3PPieDaaR-ONzFLHXFm9wdRL0tIQzbftawih139kU7MAFE5YkVt7irjX3DdhT5NsFcJJ9tYDg"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "watcher",
+        "legacy": false,
+        "trusted_runner": true,
+        "user": {
+          "user_id": "5b0e6c1e-3c39-4d5e-9b8a-6f2d1c0a7e11",
+          "org_id": "00000000-0000-4000-8000-000000000001",
+          "plan": "pro",
+          "issuer": "watcher",
+          "jti": "8f1d1f5e-0d6b-4c1e-9a52-000000000038",
+          "fuid": null
+        }
+      }
+    },
+    {
+      "name": "token_for_sb_at_sso",
+      "note": "a token minted for another service is refused at SSO",
+      "receiver_env": {
+        "SERVICE_ID": "sso",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c,parser:72f90b165230444a02195b66758acda5caca85c4ba7dc9ba6e4d45deda10194e",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "web.d2ViLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDAwMDE",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6IndlYiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ3ZWIiLCJzdWIiOiI1YjBlNmMxZS0zYzM5LTRkNWUtOWI4YS02ZjJkMWMwYTdlMTEiLCJvcmciOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwbGFuIjoicHJvIiwiYXVkIjoic2IiLCJqdGkiOiI4ZjFkMWY1ZS0wZDZiLTRjMWUtOWE1Mi0wMDAwMDAwMDAwMzkiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTcyMH0.wGXHB51XIWNJv_xFRJnPFqSvkwNgsPLG2_crnMD1ARNNdRjS3AhHpkQjqW8hRScnMq3ExS9bNg9K4mtjLTR_Aw"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "token_from_a_caller_without_a_key_at_sso",
+      "note": "harness may call SSO, but its key isn't configured here",
+      "receiver_env": {
+        "SERVICE_ID": "sso",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c,parser:72f90b165230444a02195b66758acda5caca85c4ba7dc9ba6e4d45deda10194e",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "harness.aGFybmVzcy1zZWNyZXQtdGVzdC12ZWN0b3ItMDAwMDA",
+          "X-User-Context": "eyJhbGciOiJFZERTQSIsImtpZCI6Imhhcm5lc3MiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJoYXJuZXNzIiwic3ViIjoiNWIwZTZjMWUtM2MzOS00ZDVlLTliOGEtNmYyZDFjMGE3ZTExIiwib3JnIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicGxhbiI6InBybyIsImF1ZCI6InNzbyIsImp0aSI6IjhmMWQxZjVlLTBkNmItNGMxZS05YTUyLTAwMDAwMDAwMDA0MCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNzIwfQ.wRD_jYxQwSBwIvCplVHgdZwmyBRdoga0AmbQ8MnEtXGQeU4FxDwEXwqUXGrv9Q55euNWYXh18VEzJU6aFR7FBA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "error": "user_context_required",
+        "status": 401
+      }
+    },
+    {
+      "name": "caller_without_token_at_sso",
+      "note": "no token: SSO knows the caller; the user is named in the body",
+      "receiver_env": {
+        "SERVICE_ID": "sso",
+        "ALLOWED_CALLERS": "web:0d531f26973bb7c188a7d7ae6ed55e903165178ce3b7b26dd6861d940d3158a3,watcher:8fd70718a4ce1fe61e5181e70f72cd9e8132f5637a5eac4f86b560daa1aac799,harness:8f622d4b53c8c6f19e7a5413b90a96a9ce61056e833a7cf8382b1a50f2c0892c,parser:72f90b165230444a02195b66758acda5caca85c4ba7dc9ba6e4d45deda10194e",
+        "USER_TOKEN_PUBLIC_KEY": "web:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ,watcher:2inpWwLgD_oVZFd1-x0roiKhlDOV7qBrlOLAV7e-adA",
+        "LEGACY_INTERNAL_AUTH": "accept",
+        "SAMWISE_INTERNAL_SECRET": "legacy-mesh-secret-for-vectors"
+      },
+      "headers": [
+        {
+          "X-Service-Auth": "parser.cGFyc2VyLXNlY3JldC10ZXN0LXZlY3Rvci0wMDAwMDA"
+        }
+      ],
+      "now": 1798761600,
+      "path": "/v1/example",
+      "expect": {
+        "caller": "parser",
+        "legacy": false,
+        "trusted_runner": false,
+        "user": null
+      }
+    }
+  ]
+}
