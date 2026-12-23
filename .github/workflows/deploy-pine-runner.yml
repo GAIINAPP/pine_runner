@@ -1,11 +1,11 @@
-# main -> production, dev -> dev environment (gaiin-dev-deploy).
-# The production job(s) run only for main; deploy-dev runs only for dev.
+# main -> production, stage -> dev environment (gaiin-dev-deploy).
+# The production job(s) run only for main; deploy-dev runs only for stage.
 
 name: Deploy Pine Runner
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, stage]
   workflow_dispatch:
 
 # Never cancel a deploy mid-flight: a run cancelled during the docker
@@ -138,7 +138,7 @@ jobs:
           EOF
 
   deploy-dev:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/stage'
     needs: verify
     runs-on: ubuntu-latest
     concurrency:
@@ -160,4 +160,4 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$VM_SSH_PRIVATE_KEY" > ~/.ssh/dev_deploy_key && chmod 600 ~/.ssh/dev_deploy_key
           ssh-keyscan -T 10 -p "$SSH_PORT" -H "$VM_HOST" >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/dev_deploy_key -p "$SSH_PORT" "$VM_USER@$VM_HOST" '/usr/local/sbin/gaiin-dev-deploy pine-runner dev'
+          ssh -i ~/.ssh/dev_deploy_key -p "$SSH_PORT" "$VM_USER@$VM_HOST" '/usr/local/sbin/gaiin-dev-deploy pine-runner stage'
