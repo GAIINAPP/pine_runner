@@ -7,9 +7,10 @@
  * the service; an event that cannot be scrubbed is dropped, never sent raw.
  *
  * Flushing at exit: once `initServer` succeeds, the client flushes and stops
- * (at most 2 s) when the event loop empties (`beforeExit`) and on SIGTERM. On
- * SIGTERM with no other listener the process then ends as an unhandled SIGTERM
- * would; with one, that listener decides, and may exit before the flush ends.
+ * (at most 2 s) when the event loop empties (`beforeExit`) and on SIGTERM. With
+ * no SIGTERM listener of the app's own (signal-exit's do not count), the process
+ * then ends as an unhandled SIGTERM would. With one, the app owns the exit: we
+ * only flush (a listener that exits at once cuts the flush short).
  * An explicit `process.exit()` skips both, so a script that exits that way
  * must `await shutdownServer()` first. A crash from an uncaught exception or
  * unhandled rejection is flushed by `installProcessHandlers`.
@@ -117,7 +118,12 @@ function beforeSend(event: HookEvent | null): HookEvent | null {
       const list: unknown = event.properties?.["$exception_list"];
       if (Array.isArray(list)) {
         list.forEach((item: unknown) => {
-          if (typeof item === "object" && item !== null) (item as Record<string, unknown>)["value"] = DROPPED;
+          if (typeof item !== "object" || item === null) return;
+          const e = item as Record<string, unknown>;
+          e["value"] = DROPPED;
+          // A thrown non-Error object gets its `name` property as type; it may be user data.
+          const mechanism = e["mechanism"] as { synthetic?: unknown } | undefined;
+          if (mechanism?.synthetic === true) e["type"] = "Error";
         });
       }
     }
@@ -478,10 +484,34 @@ interface ExitHandlers {
 let exitHandlers: ExitHandlers | null = null;
 
 /**
+ * How many SIGTERM listeners belong to signal-exit (v4 on globalThis, v3 on
+ * process): one per loaded instance. Such a listener acts only when it is
+ * alone, so it does not count as the app owning the exit.
+ */
+function signalExitListeners(): number {
+  let n = 0;
+  try {
+    const v4 = (globalThis as unknown as Record<symbol, { count?: unknown } | undefined>)[Symbol.for("signal-exit emitter")];
+    if (typeof v4?.count === "number") n += v4.count;
+    const v3 = (process as unknown as { __signal_exit_emitter__?: { count?: unknown } }).__signal_exit_emitter__;
+    if (typeof v3?.count === "number") n += v3.count;
+  } catch {
+    // Count none.
+  }
+  return n;
+}
+
+/**
  * Flush and stop when the event loop empties and on SIGTERM. Our SIGTERM
- * listener keeps the process alive (at most 2 s) for the flush; then, if it is
- * the only listener, it removes itself and re-sends SIGTERM, so the process
- * ends as it would have without monitoring.
+ * listener is prepended, so it runs first and sees every other listener
+ * (a `once` listener is still registered then). After the flush (at most 2 s)
+ * it removes itself, and:
+ * - if the app had a SIGTERM listener of its own, the app owns the exit: we
+ *   only flushed, and never re-send the signal (that would kill a `once`
+ *   listener's drain, or force out a listener that treats a second signal as
+ *   "exit now");
+ * - otherwise (no listener, or only signal-exit's) we re-send SIGTERM, so the
+ *   default action or signal-exit ends the process as without monitoring.
  */
 function installExitFlush(): void {
   if (exitHandlers !== null) return;
@@ -489,19 +519,25 @@ function installExitFlush(): void {
     // A second beforeExit after the flush finds the same settled promise and adds no work.
     const beforeExit = (): void => void shutdownServer();
     const sigterm = (): void => {
+      let appOwnsExit = true;
+      try {
+        const others = process.listeners("SIGTERM").filter((l) => l !== sigterm).length;
+        appOwnsExit = others > signalExitListeners();
+      } catch {
+        // Unknown: leave the exit to the app.
+      }
       void shutdownServer().then(() => {
         try {
-          if (process.listenerCount("SIGTERM") > 1) return;
           process.off("SIGTERM", sigterm);
           if (exitHandlers !== null && exitHandlers.sigterm === sigterm) exitHandlers = null;
-          process.kill(process.pid, "SIGTERM");
+          if (!appOwnsExit) process.kill(process.pid, "SIGTERM");
         } catch {
           // Never throw from a signal listener.
         }
       });
     };
     process.on("beforeExit", beforeExit);
-    process.on("SIGTERM", sigterm);
+    process.prependListener("SIGTERM", sigterm);
     exitHandlers = { beforeExit, sigterm };
   } catch {
     // No process events (an unusual runtime): explicit shutdownServer only.
@@ -549,8 +585,9 @@ function scrubForLog(v: unknown, depth: number, ancestors: Set<object>): unknown
   }
 }
 
-// A V8 or JavaScriptCore stack frame line: `    at fn (file:line:col)`.
-const STACK_FRAME = /^\s+at .*:\d+(?::\d+)?\)?$/;
+// A V8 or JavaScriptCore stack frame line: `    at fn (file:line:col)`, or a
+// frame with no file: `    at new Promise (<anonymous>)`, `    at Array.map (native)`.
+const STACK_FRAME = /^\s+at (?:.*:\d+(?::\d+)?\)?|.*\((?:<anonymous>|native)\))$/;
 
 /** The error's type and stack frames, without its message (which may span lines). */
 function errorWithoutMessage(e: Error): string {

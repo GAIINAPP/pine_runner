@@ -10,7 +10,10 @@
  * (`[phone]`): ten digits starting 6 to 9, written whole, 5-5, 3-3-4 or 4-3-3
  * with single spaces or hyphens, optionally after `+91`, `91` or `0`. A digit
  * run glued to a letter, `_`, `.` or `-` is not a phone number, so UUIDs,
- * timestamps, decimals and order ids keep their digits.
+ * timestamps, decimals and order ids keep their digits. Any other bare 10-digit
+ * number starting 6 to 9 in text is redacted too (a byte size, a volume, an id
+ * in a path): send such values as numbers, which are never scrubbed. The email
+ * trait the browser's identifyUser sends uses `scrubSecretsOnly` instead.
  *
  * Keys with a whole segment of `body`, `headers`, `query` or `cookie(s)` are
  * dropped, so name metrics `payload_bytes`, `response_bytes`, `query_ms` and so on.
@@ -118,26 +121,28 @@ const PATTERNS_BEFORE_NAMED: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 
 // Start characters are captured, not looked behind, with the same classes as Python.
-const PATTERNS_AFTER_NAMED: ReadonlyArray<readonly [RegExp, string]> = [
-  // Emails before phones, so `9876543210@gmail.com` is one email. The start must not
-  // follow a local-part character: unanchored, a long run without `@` is quadratic.
+// Contact details: emails before phones, so `9876543210@gmail.com` is one email.
+const CONTACT_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
+  // The start must not follow a local-part character: unanchored, a long run
+  // without `@` is quadratic.
   [/(^|[^A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, `$1${EMAIL}`],
-  // Phones before the 12 to 19 digit rule, so `919876543210` is a phone.
+  // Before the 12 to 19 digit rule, so `919876543210` is a phone.
   [
     /(^|[^A-Za-z0-9_.-])(?:(?:\+91|91|0)[ -]?)?[6-9](?:[0-9]{9}|[0-9]{4}[ -][0-9]{5}|[0-9]{2}[ -][0-9]{3}[ -][0-9]{4}|[0-9]{3}[ -][0-9]{3}[ -][0-9]{3})(?![A-Za-z0-9_-]|\.[0-9])/g,
     `$1${PHONE}`,
   ],
-  // A 12 to 19 digit run next to `-` or a word character is not a card number (it
-  // may be the last segment of a UUID).
-  [/(^|[^\w-])\d{12,19}(?![\w-])/g, `$1${REDACTED}`],
 ];
 
-function scrubWith(s: string, named: (t: string) => string): string {
+// A 12 to 19 digit run next to `-` or a word character is not a card number (it
+// may be the last segment of a UUID).
+const LONG_DIGITS: readonly [RegExp, string] = [/(^|[^\w-])\d{12,19}(?![\w-])/g, `$1${REDACTED}`];
+
+function scrubWith(s: string, named: (t: string) => string, contacts: boolean): string {
   let out = s;
   for (const [pattern, replacement] of PATTERNS_BEFORE_NAMED) out = out.replace(pattern, replacement);
   out = named(out);
-  for (const [pattern, replacement] of PATTERNS_AFTER_NAMED) out = out.replace(pattern, replacement);
-  return out;
+  if (contacts) for (const [pattern, replacement] of CONTACT_PATTERNS) out = out.replace(pattern, replacement);
+  return out.replace(LONG_DIGITS[0], LONG_DIGITS[1]);
 }
 
 const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -156,12 +161,20 @@ export function isSensitiveKey(key: string): boolean {
 }
 
 export function scrubText(s: string): string {
-  return scrubWith(s, redactNamed);
+  return scrubWith(s, redactNamed, true);
+}
+
+/**
+ * scrubText without the email and phone rules: secrets only. For the person
+ * property the browser's identifyUser sets on purpose (the email trait).
+ */
+export function scrubSecretsOnly(s: string): string {
+  return scrubWith(s, redactNamed, false);
 }
 
 /** For tests: scrubText as an engine without lookbehind runs it. */
 export function __scrubTextWithoutLookbehind(s: string): string {
-  return scrubWith(s, redactNamedWithoutLookbehind);
+  return scrubWith(s, redactNamedWithoutLookbehind, true);
 }
 
 function scrubValue(v: unknown): unknown {
