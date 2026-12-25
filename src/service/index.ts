@@ -15,11 +15,21 @@ import {
   serviceAuthConfig,
 } from "./service-auth.ts";
 import { runPine, type InputCandle, type Market } from "../pine.ts";
+import { initServer, installProcessHandlers, wrapFetchHandler } from "../gaiin_monitoring/node.ts";
+import { forwardConsoleOutsideRequests, keepOutputLocal, printThrows } from "./monitoring-output.ts";
 
 const SERVICE_NAME = "pine-runner";
 const DEFAULT_PORT = 8088;
 const SOURCE_URL =
   process.env.SOURCE_URL?.trim() || "https://github.com/GAIINAPP/pine_runner";
+
+/** The route names monitoring reports; any other path is `unmatched`, so no raw path is sent. */
+const ROUTES = ["/healthz", "/health", "/source", "/run"];
+
+function routeOf(request: Request): string {
+  const { pathname } = new URL(request.url);
+  return ROUTES.includes(pathname) ? pathname : "unmatched";
+}
 
 function port(): number {
   const p = Number.parseInt(process.env.PORT ?? "", 10);
@@ -111,13 +121,15 @@ async function handle(request: Request): Promise<Response> {
         { status: 400 },
       );
     }
-    const result = await runPine(source, body.candles, {
-      timeoutMs: typeof body?.timeoutMs === "number" ? body.timeoutMs : undefined,
-      // What the script is told about its instrument. Optional: a caller that
-      // only wants an indicator plotted never has to say, and the defaults
-      // describe an NSE equity.
-      market: (body?.market ?? undefined) as Market | undefined,
-    });
+    const result = await keepOutputLocal(() =>
+      runPine(source, body.candles, {
+        timeoutMs: typeof body?.timeoutMs === "number" ? body.timeoutMs : undefined,
+        // What the script is told about its instrument. Optional: a caller that
+        // only wants an indicator plotted never has to say, and the defaults
+        // describe an NSE equity.
+        market: (body?.market ?? undefined) as Market | undefined,
+      }),
+    );
     return json(result, { status: result.ok ? 200 : 200 });
   }
 
@@ -125,8 +137,12 @@ async function handle(request: Request): Promise<Response> {
 }
 
 if (import.meta.main) {
+  // Exception messages here can carry the user's Pine script.
+  initServer({ service: "pine-runner", dropExceptionMessages: true });
+  installProcessHandlers();
+  forwardConsoleOutsideRequests();
   assertServiceAuthReady();
-  const server = Bun.serve({ hostname: "0.0.0.0", port: port(), fetch: handle });
+  const server = Bun.serve({ hostname: "0.0.0.0", port: port(), fetch: wrapFetchHandler(printThrows(handle), routeOf) });
   console.log(`${SERVICE_NAME} listening on http://${server.hostname}:${server.port} (source: ${SOURCE_URL})`);
 }
 

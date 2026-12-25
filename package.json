@@ -13,7 +13,11 @@
   },
   "dependencies": {
     "jose": "^5",
-    "pinets": "^0.9.33"
+    "pinets": "^0.9.33",
+    "posthog-node": "6.0.5"
+  },
+  "overrides": {
+    "@posthog/core": "1.69.2"
   },
   "devDependencies": {
     "@types/bun": "latest",
