@@ -137,8 +137,8 @@ async function handle(request: Request): Promise<Response> {
 }
 
 if (import.meta.main) {
-  // Exception messages here can carry the user's Pine script.
-  initServer({ service: "pine-runner", dropExceptionMessages: true });
+  // Exception messages are shipped in full (scrubbed for secrets) so errors read as they happened (owner, 2026-12-26).
+  initServer({ service: "pine-runner" });
   installProcessHandlers();
   forwardConsoleOutsideRequests();
   assertServiceAuthReady();
