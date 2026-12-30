@@ -2,16 +2,9 @@
 // plotted series in a chart-ready shape. This module is the only place that
 // touches the AGPL PineTS runtime; everything the caller sees is plain JSON.
 import { PineTS } from "pinets";
+import { gathered, heikinAshi, withCloseTimes, type InputCandle, type Kline } from "./candles.ts";
 
-/** A candle as the frontend sends it: `time` is UNIX SECONDS. */
-export interface InputCandle {
-  time: number;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-}
+export type { InputCandle } from "./candles.ts";
 
 export interface PlotPoint {
   /** UNIX SECONDS (lightweight-charts UTCTimestamp). */
@@ -85,16 +78,6 @@ export interface RunResult {
 }
 
 const MAX_CANDLES = 6000;
-/**
- * A declaration asking for entries at the signal candle's close.
- *
- * PineTS parses `process_orders_on_close` and never reads it: the identifier
- * appears once in its bundle, in the table that records an argument's name,
- * type and default. Measured on a signal hard-coded at bar_index 10 of twenty
- * candles, the fill is bar 11's open with the flag and without it, identically.
- */
-const IGNORES_CLOSE_FILL = /\bprocess_orders_on_close\s*=\s*true\b/;
-
 const MAX_TRADES_RETURNED = 500;
 
 /**
@@ -154,13 +137,14 @@ function timeframeOf(candles: InputCandle[]): string | undefined {
 }
 
 /**
- * A provider over candles already in hand. PineTS duck-types its source: an
- * object with `getSymbolInfo` gets a symbol, a bare array does not, and that
- * is the only reason this exists.
+ * A provider over candles already in hand. PineTS asks it for the chart's own
+ * candles and for whatever `request.security` names; what these candles can't
+ * make is noted in `missing` and comes back empty, so the script sees na.
  */
-function providerFor(candles: any[], market: Required<Market>) {
+function providerFor(candles: Kline[], market: Required<Market>, missing: Set<string>) {
+  const ticker = market.symbol.split(":").at(-1)!;
   const info: Record<string, unknown> = {
-    ticker: market.symbol.includes(":") ? market.symbol.split(":")[1] : market.symbol,
+    ticker,
     tickerid: market.symbol,
     main_tickerid: market.symbol,
     prefix: market.symbol.includes(":") ? market.symbol.split(":")[0]! : "",
@@ -185,7 +169,19 @@ function providerFor(candles: any[], market: Required<Market>) {
     expiration_date: 0,
   };
   return {
-    getMarketData: async () => candles,
+    getMarketData: async (tickerId: string, timeframe: string) => {
+      const [name, style] = String(tickerId).split(";") as [string, string?];
+      if (name.split(":").at(-1) !== ticker) {
+        missing.add(`${name}'s candles`);
+        return [];
+      }
+      const found = gathered(candles, market.timeframe, String(timeframe), market);
+      if (!found) {
+        missing.add(`candles of timeframe "${timeframe}"`);
+        return [];
+      }
+      return style === "heikinashi" ? heikinAshi(found) : found;
+    },
     getSymbolInfo: async () => info,
     configure: () => {},
   };
@@ -279,6 +275,12 @@ function backtest(ctx: any): BacktestResult | undefined {
   };
 }
 
+/** Whether a strategy puts all it has into each order, with no margin to fall back on. */
+function wholeAccount(config: any): boolean {
+  return config.default_qty_type === "percent_of_equity" && Number(config.default_qty_value) >= 100 &&
+    config.process_orders_on_close !== true && Number(config.margin_long ?? 100) >= 100;
+}
+
 /** Run `source` over `candles`; never throws — failures come back as ok:false. */
 export async function runPine(
   source: string,
@@ -298,16 +300,6 @@ export async function runPine(
     candles = candles.slice(-MAX_CANDLES);
   }
 
-  // PineTS wants oldest→newest with `openTime` in milliseconds.
-  const pineCandles = candles.map((c) => ({
-    open: c.open,
-    high: c.high,
-    low: c.low,
-    close: c.close,
-    volume: c.volume,
-    openTime: Math.round(c.time * 1000),
-  }));
-
   const market: Required<Market> = {
     ...NSE,
     timeframe: timeframeOf(candles) ?? NSE.timeframe,
@@ -316,11 +308,14 @@ export async function runPine(
     ),
   };
 
+  // PineTS wants oldest→newest, with times in milliseconds.
+  const pineCandles = withCloseTimes(candles, market.timeframe, market);
+  const missing = new Set<string>();
   let result: any;
   try {
     // The provider form is untyped in pinets, hence the cast.
     const pineTS = new (PineTS as any)(
-      providerFor(pineCandles, market), market.symbol, market.timeframe,
+      providerFor(pineCandles, market, missing), market.symbol, market.timeframe,
       pineCandles.length);
     result = await withTimeout(pineTS.run(source), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   } catch (e) {
@@ -369,17 +364,17 @@ export async function runPine(
   if (plots.length === 0 && !warnings.length && !strategy) {
     warnings.push("The script produced no plottable series (only labels/tables/shapes, or all values were na).");
   }
-  if (strategy && IGNORES_CLOSE_FILL.test(source)) {
-    // The flag is accepted by the runtime and never acted on, so a caller who
-    // reads the script would believe something about the fills that is not
-    // true of these numbers. Said here rather than left to each caller to
-    // discover: this is the only place that knows what the runtime does.
+  if (missing.size) {
     warnings.push(
-      "This runtime ignores process_orders_on_close: every market entry " +
-      "filled at the next bar's open, not at the signal candle's close. " +
-      "TradingView honours the flag, so the script is right and these " +
-      "numbers are about a different entry price."
-    );
+      `The script also asks for ${[...missing].join(" and ")}, which can't be ` +
+      "made from the candles of this chart: those values are empty (na) here.");
+  }
+  if (strategy && wholeAccount(result.strategy.config)) {
+    warnings.push(
+      "Each order is for the whole account. When the next candle opens above the " +
+      "signal candle's close, the money doesn't cover it and the order is refused, " +
+      "as on TradingView, so some trades may be missing. A smaller size, such as " +
+      "95% of equity, avoids that.");
   }
   if (strategy && strategy.orders_filled === 0) {
     // Said here because the metrics below it are all zero and look like a

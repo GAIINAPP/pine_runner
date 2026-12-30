@@ -83,35 +83,27 @@ also returns what it did:
 }
 ```
 
-**Read `orders_filled` first.** PineTS rejects an order it cannot fund without
-a warning, so a script can run cleanly, plot correctly and take no trades at
-all, and then every metric above is zero and reads like a flat but valid
+**Read `orders_filled` first.** An order the account can't pay for is refused
+without an error, so a script can run cleanly, plot correctly and take no trades
+at all, and then every metric above is zero and reads like a flat but valid
 backtest. The commonest cause is the commonest idiom:
-`default_qty_type=strategy.percent_of_equity, default_qty_value=100` cannot be
-funded under the runtime's default full-collateral margin. Measured on
-identical scripts: 0 trades at 100%, 3 at 10%, 3 at 100% with
-`margin_long=0, margin_short=0`. Zero `orders_filled` adds a warning; `trades`
-is capped at the last 500, which `trades_truncated` says and the counts never
-are.
+`default_qty_type=strategy.percent_of_equity, default_qty_value=100`. The size
+comes from the signal candle's close, so when the next candle opens higher the
+order costs more than the account has. TradingView does the same. A smaller size
+(95%) or `margin_long=0, margin_short=0` avoids it, and both cases add a
+warning. `trades` is capped at the last 500, which `trades_truncated` says and
+the counts never are.
 
-## What the runtime does not do
+## Timeframes
 
-**`process_orders_on_close` is ignored.** Pine's way of asking for an entry at
-the close of the signal candle is parsed and never acted on: the identifier
-appears once in PineTS's bundle, in the table that records an argument's name,
-type and default. Measured on a signal hard-coded at `bar_index == 10` over
-twenty candles, the fill is bar 11's open with the flag and without it,
-identically.
+You send one stock's candles in one timeframe. `request.security` on that stock
+gets any larger timeframe built from them: minutes counted from the session's
+open, days, weeks from Monday, months, and Heikin Ashi candles. A smaller
+timeframe and any other symbol can't be built: the script gets `na` and
+`warnings` names what is missing.
 
-So **every market entry here fills at the next bar's open**. TradingView
-honours the flag, which means a script declaring it is correct on a chart and
-these numbers are about a different entry price. `/run` says so in `warnings`
-whenever a strategy script declares it, rather than leaving each caller to
-find out.
-
-It matters most where bars gap. On contiguous intraday candles the next bar's
-open is the previous close, so the two fills coincide and the difference
-hides; on daily bars it is the size of the gap, on every trade.
+`time_close` is the end of the candle, and the end of the session on a daily
+one.
 
 ## Run locally
 
@@ -128,8 +120,6 @@ bun run src/service/index.ts   # listens on :8085
   are always supplied in the request; the built-in data providers are unused).
 - Only `plot()` line series are returned today. Drawing objects (labels, lines,
   boxes, tables, shapes) are ignored.
-- One set of candles per run, so `request.security` for a second timeframe gets
-  the same bars back. Do not send a script that calls it.
-- `bun test` covers the contract above, including the two runtime behaviours
-  that are easy to mistake for our own bugs: the silent rejection of a
-  full-equity order, and `syminfo` being absent unless a provider supplies it.
+- `bun test` covers the contract above, and the results that were wrong on
+  PineTS 0.9.34 without an error (orders at the close, the last candle's
+  position, larger timeframes). Run it before raising the PineTS version.

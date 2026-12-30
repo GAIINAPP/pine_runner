@@ -6,7 +6,7 @@
       "name": "pine-runner",
       "dependencies": {
         "jose": "^5",
-        "pinets": "^0.9.33",
+        "pinets": "^0.13.2",
         "posthog-node": "6.0.5",
       },
       "devDependencies": {
@@ -37,7 +37,7 @@
 
     "jose": ["jose@5.10.0", "", {}, "sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg=="],
 
-    "pinets": ["pinets@0.9.34", "", { "dependencies": { "acorn": "^8.14.0", "acorn-walk": "^8.3.4", "astring": "^1.9.0" } }, "sha512-5dnrrR+g40XMjrMBJEHGL2Hk7lqCz/fPkaPklFvD6G/qdh3xwRYX3W7UADaNieX6ZV/+/xah78ufOwEkNKVFyg=="],
+    "pinets": ["pinets@0.13.2", "", { "dependencies": { "acorn": "^8.14.0", "acorn-walk": "^8.3.4", "astring": "^1.9.0" } }, "sha512-DWaPZ7Hibg0kx2vJi5tpQq+F8P9Xi0yAJ1RzFkg/GcBUe9aCUL0z69eJyphJUHQyzxsaqoHUhG/bzxwXwoMfrA=="],
 
     "posthog-node": ["posthog-node@6.0.5", "", { "dependencies": { "@posthog/core": "^1.69.2" }, "peerDependencies": { "@opentelemetry/api": "^1.2.0", "@react-email/render": "^2.1.0", "rxjs": "^7.0.0" }, "optionalPeers": ["@opentelemetry/api", "@react-email/render", "rxjs"] }, "sha512-trvLy4y6I2SDU9DOJ6vVv3n2Gw8Jp1mbbaxSGGsrgO9ihF2l4Mz/AgVVdTSV9DPv7Y+VeQnfpE6I8ipJlAMtzg=="],
 
